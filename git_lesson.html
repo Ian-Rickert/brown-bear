@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Git & GitHub — A Beginner's Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --surface2: #21262d; --border: #30363d;
+    --green: #3fb950; --green-dim: #1a4a24;
+    --amber: #d29922; --amber-dim: #3d2f0a;
+    --blue: #58a6ff; --blue-dim: #0d2d5e;
+    --purple: #bc8cff; --purple-dim: #2d1f4e;
+    --red: #f85149; --text: #e6edf3; --muted: #8b949e;
+    --mono: 'Space Mono', monospace; --sans: 'Sora', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.7; }
+
+  .hero { background: linear-gradient(135deg,#0d1117 0%,#0a1628 50%,#0d1117 100%); border-bottom: 1px solid var(--border); padding: 60px 40px 50px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:500px; height:200px; background:radial-gradient(ellipse,rgba(63,185,80,.12) 0%,transparent 70%); pointer-events:none; }
+  .hero-badge { display:inline-block; background:var(--green-dim); color:var(--green); font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; padding:4px 14px; border-radius:20px; border:1px solid rgba(63,185,80,.3); margin-bottom:20px; }
+  .hero h1 { font-size:46px; font-weight:700; letter-spacing:-1.5px; margin-bottom:14px; line-height:1.1; }
+  .hero h1 span { color:var(--green); }
+  .hero p { color:var(--muted); font-size:17px; max-width:540px; margin:0 auto 28px; }
+  .progress-bar { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+  .prog-dot { width:28px; height:5px; border-radius:3px; background:var(--border); cursor:pointer; transition:background .2s; }
+  .prog-dot.active { background:var(--green); }
+  .prog-dot.done { background:rgba(63,185,80,.4); }
+
+  .container { max-width:840px; margin:0 auto; padding:0 24px; }
+
+  .nav-tabs { display:flex; border-bottom:1px solid var(--border); background:var(--surface); overflow-x:auto; scrollbar-width:none; }
+  .nav-tabs::-webkit-scrollbar { display:none; }
+  .tab-btn { background:none; border:none; color:var(--muted); font-family:var(--mono); font-size:12px; padding:14px 20px; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:color .15s,border-color .15s; }
+  .tab-btn:hover { color:var(--text); }
+  .tab-btn.active { color:var(--green); border-bottom-color:var(--green); }
+  .tab-btn.assign { color:var(--amber); }
+  .tab-btn.assign.active { color:var(--amber); border-bottom-color:var(--amber); }
+
+  .section { display:none; padding:40px 0 60px; }
+  .section.active { display:block; animation:fadeIn .25s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  h2 { font-size:28px; font-weight:700; margin-bottom:8px; letter-spacing:-.5px; }
+  h2 .icon { font-size:24px; margin-right:8px; }
+  .subtitle { color:var(--muted); font-size:15px; margin-bottom:28px; font-family:var(--mono); }
+  h3 { font-size:18px; font-weight:600; margin:32px 0 12px; color:var(--text); }
+  p { color:var(--muted); margin-bottom:14px; font-size:15px; }
+  p strong { color:var(--text); }
+
+  .concept-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:24px 0; }
+  @media(max-width:600px){ .concept-grid,.compare{ grid-template-columns:1fr; } }
+  .concept-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .concept-card .card-icon { font-size:28px; margin-bottom:10px; display:block; }
+  .concept-card h4 { font-size:15px; font-weight:600; margin-bottom:6px; color:var(--text); }
+  .concept-card p { font-size:13px; margin:0; }
+
+  .callout { border-radius:10px; padding:16px 20px; margin:20px 0; display:flex; gap:12px; align-items:flex-start; }
+  .callout-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+  .callout.green { background:var(--green-dim); border:1px solid rgba(63,185,80,.3); }
+  .callout.amber { background:var(--amber-dim); border:1px solid rgba(210,153,34,.3); }
+  .callout.blue  { background:var(--blue-dim);  border:1px solid rgba(88,166,255,.3); }
+  .callout.purple{ background:var(--purple-dim);border:1px solid rgba(188,140,255,.3); }
+  .callout p { margin:0; color:var(--text); font-size:14px; }
+
+  .terminal { background:#010409; border:1px solid var(--border); border-radius:12px; margin:20px 0; overflow:hidden; }
+  .terminal-header { background:var(--surface2); padding:10px 16px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border); }
+  .dot { width:12px; height:12px; border-radius:50%; }
+  .dot.r{background:#ff5f57;} .dot.a{background:#febc2e;} .dot.g{background:#28c840;}
+  .terminal-title { font-family:var(--mono); font-size:11px; color:var(--muted); margin-left:8px; }
+  .terminal-body { padding:16px 20px; font-family:var(--mono); font-size:13px; line-height:1.8; }
+  .cmd-line { display:flex; margin-bottom:2px; }
+  .prompt { color:var(--green); flex-shrink:0; }
+  .cmd { color:var(--text); }
+  .kw { color:var(--blue); }
+  .fl { color:var(--amber); }
+  .st { color:var(--green); }
+  .co { color:var(--muted); }
+  .out { color:var(--muted); margin-bottom:2px; }
+  .out.s { color:var(--green); }
+  .out.i { color:var(--blue); }
+
+  .int-term { background:#010409; border:1px solid var(--border); border-radius:12px; margin:24px 0; overflow:hidden; }
+  .int-head { background:var(--surface2); padding:10px 16px; display:flex; align-items:center; gap:8px; border-bottom:1px solid var(--border); }
+  .int-body { padding:16px 20px; font-family:var(--mono); font-size:13px; line-height:1.9; min-height:180px; max-height:260px; overflow-y:auto; }
+  .int-row { display:flex; align-items:center; border-top:1px solid var(--border); padding:10px 20px; }
+  .int-prompt { font-family:var(--mono); font-size:13px; color:var(--green); flex-shrink:0; }
+  .int-input { flex:1; background:none; border:none; color:var(--text); font-family:var(--mono); font-size:13px; outline:none; padding:0 0 0 8px; }
+
+  .game-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin:16px 0; display:flex; gap:20px; align-items:flex-start; }
+  .game-card .gi { font-size:36px; flex-shrink:0; }
+  .game-card h4 { font-size:15px; font-weight:600; color:var(--text); margin-bottom:4px; }
+  .game-card p { font-size:13px; margin:0; }
+
+  .branch-vis { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; margin:20px 0; font-family:var(--mono); font-size:13px; overflow-x:auto; }
+  .bl { display:flex; align-items:center; margin:6px 0; }
+  .cd { width:14px; height:14px; border-radius:50%; border:2px solid; flex-shrink:0; }
+  .cd.g { border-color:var(--green); background:rgba(63,185,80,.15); }
+  .cd.b { border-color:var(--blue);  background:rgba(88,166,255,.15); }
+  .bc { width:32px; height:2px; background:var(--border); }
+  .bm { color:var(--muted); margin-left:10px; font-size:12px; }
+  .bl-tag { font-size:11px; padding:2px 8px; border-radius:10px; margin-left:8px; font-weight:700; }
+  .bl-tag.main { background:var(--green-dim); color:var(--green); }
+  .bl-tag.feat { background:var(--blue-dim);  color:var(--blue); }
+
+  .quiz-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; margin:20px 0; }
+  .quiz-q { font-size:16px; font-weight:600; margin-bottom:16px; color:var(--text); }
+  .quiz-opts { display:flex; flex-direction:column; gap:10px; }
+  .qopt { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:12px 16px; font-size:14px; cursor:pointer; color:var(--muted); transition:all .15s; text-align:left; font-family:var(--sans); }
+  .qopt:hover { border-color:var(--blue); color:var(--text); }
+  .qopt.correct { background:var(--green-dim); border-color:var(--green); color:var(--green); }
+  .qopt.wrong   { background:rgba(248,81,73,.1); border-color:var(--red); color:var(--red); }
+  .qfb { margin-top:12px; font-size:14px; padding:12px 16px; border-radius:8px; display:none; }
+  .qfb.show { display:block; }
+  .qfb.correct { background:var(--green-dim); color:var(--green); }
+  .qfb.wrong   { background:rgba(248,81,73,.1); color:var(--red); }
+
+  .btn { display:inline-flex; align-items:center; gap:8px; background:var(--green); color:#0d1117; border:none; border-radius:8px; padding:10px 20px; font-family:var(--sans); font-size:14px; font-weight:600; cursor:pointer; transition:opacity .15s; }
+  .btn:hover { opacity:.88; }
+  .btn.outline { background:none; color:var(--green); border:1px solid rgba(63,185,80,.5); }
+  .btn-row { display:flex; gap:10px; margin-top:24px; flex-wrap:wrap; }
+
+  .step-list { list-style:none; margin:20px 0; }
+  .step-item { display:flex; gap:16px; margin-bottom:20px; align-items:flex-start; }
+  .step-num { width:30px; height:30px; border-radius:50%; background:var(--green-dim); border:1px solid rgba(63,185,80,.4); color:var(--green); font-family:var(--mono); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .step-content h4 { font-size:15px; font-weight:600; margin-bottom:4px; color:var(--text); }
+  .step-content p { font-size:13px; margin:0; }
+
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0; }
+  .cmp-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .cmp-card h4 { font-size:17px; font-weight:700; margin-bottom:4px; }
+  .cmp-sub { font-family:var(--mono); font-size:11px; color:var(--muted); margin-bottom:16px; }
+  .cmp-card ul { list-style:none; }
+  .cmp-card li { font-size:13px; color:var(--muted); padding:6px 0; border-bottom:1px solid rgba(48,54,61,.5); display:flex; gap:8px; }
+  .cmp-card li:last-child { border-bottom:none; }
+  .cmp-card li::before { content:'→'; color:var(--green); flex-shrink:0; }
+
+  .cs-section { margin-bottom:24px; }
+  .cs-title { font-family:var(--mono); font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--amber); margin-bottom:12px; }
+  .cs-grid { display:flex; flex-direction:column; gap:6px; }
+  .cs-row { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .cs-cmd { font-family:var(--mono); font-size:13px; color:var(--green); }
+  .cs-desc { font-size:13px; color:var(--muted); }
+
+  .score-box { text-align:center; padding:32px 20px; background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-top:24px; }
+  .score-num { font-size:64px; font-weight:700; font-family:var(--mono); color:var(--green); line-height:1; margin-bottom:8px; }
+  .score-lbl { font-size:15px; color:var(--muted); }
+
+  code { font-family:var(--mono); font-size:12px; background:var(--surface2); border:1px solid var(--border); padding:2px 6px; border-radius:4px; color:var(--green); }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container">
+    <div class="hero-badge">CS Foundations</div>
+    <h1>Git &amp; <span>GitHub</span></h1>
+    <p>Version control made simple — learn to save, share, and collaborate on code like a real developer.</p>
+    <div class="progress-bar">
+      <div class="prog-dot active" onclick="goSection(0)"></div>
+      <div class="prog-dot" onclick="goSection(1)"></div>
+      <div class="prog-dot" onclick="goSection(2)"></div>
+      <div class="prog-dot" onclick="goSection(3)"></div>
+      <div class="prog-dot" onclick="goSection(4)"></div>
+      <div class="prog-dot" onclick="goSection(5)"></div>
+      <div class="prog-dot" onclick="goSection(6)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="goSection(0)">01 — What is Git?</button>
+  <button class="tab-btn" onclick="goSection(1)">02 — Core Commands</button>
+  <button class="tab-btn" onclick="goSection(2)">03 — GitHub</button>
+  <button class="tab-btn" onclick="goSection(3)">04 — Branches</button>
+  <button class="tab-btn" onclick="goSection(4)">05 — Try It</button>
+  <button class="tab-btn" onclick="goSection(5)">06 — Cheatsheet</button>
+  <button class="tab-btn assign" onclick="goSection(6)">07 — Assignment ★</button>
+</div>
+
+<!-- ── SECTION 0: What is Git? ── -->
+<div class="section active" id="sec-0">
+  <div class="container">
+    <h2><span class="icon">💾</span>What is Git?</h2>
+    <p class="subtitle">// git — a memory card for your code</p>
+    <p>Here's the most important thing to know right away:</p>
+    <div class="compare">
+      <div class="cmp-card">
+        <h4 style="color:var(--green)">Git</h4>
+        <div class="cmp-sub">local software on your computer</div>
+        <ul>
+          <li>Tracks changes to your files</li>
+          <li>Lets you save "checkpoints"</li>
+          <li>Runs 100% offline</li>
+          <li>Mac/Linux: already installed</li>
+          <li>Windows: download Git Bash</li>
+        </ul>
+      </div>
+      <div class="cmp-card">
+        <h4 style="color:var(--blue)">GitHub</h4>
+        <div class="cmp-sub">a website for sharing code</div>
+        <ul>
+          <li>Stores your code online</li>
+          <li>Lets teams collaborate</li>
+          <li>Requires internet + account</li>
+          <li>Like Google Drive — for code</li>
+          <li>You need Git to use it</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout amber">
+      <div class="callout-icon">⚡</div>
+      <p><strong>Key Point:</strong> Git ≠ GitHub. Git is the tool. GitHub is a website that uses Git. This confuses everyone at first.</p>
+    </div>
+    <h3>The Video Game Analogy</h3>
+    <p>The best way to think about Git is as a save system for your code:</p>
+    <div class="game-card"><div class="gi">🎮</div><div><h4>Your code = your game progress</h4><p>You've built things, fixed bugs. If something breaks or gets deleted — do you lose everything?</p></div></div>
+    <div class="game-card"><div class="gi">💿</div><div><h4>Git = the memory card</h4><p>With Git, you periodically "save your progress." If you mess something up, you can always load a previous save.</p></div></div>
+    <div class="game-card"><div class="gi">🌐</div><div><h4>GitHub = cloud save</h4><p>GitHub puts your save files on the internet so teammates anywhere can access and build on your work.</p></div></div>
+    <div class="callout green">
+      <div class="callout-icon">✓</div>
+      <p>Every professional developer uses Git. It's as essential as knowing how to type. You will use this every single day.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="goSection(1)">Next: Core Commands →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SECTION 1: Core Commands ── -->
+<div class="section" id="sec-1">
+  <div class="container">
+    <h2><span class="icon">⌨️</span>Core Commands</h2>
+    <p class="subtitle">// only ~5 commands to get started</p>
+    <p>You only need a handful of commands. Here they are in order:</p>
+
+    <h3>Step 1: Start tracking a folder</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> init</span></div>
+        <div class="out s">Initialized empty Git repository in /my-project/.git/</div>
+      </div>
+    </div>
+    <p><code>git init</code> is like inserting the memory card. Run this <strong>once per project</strong> — after this, Git watches your folder.</p>
+
+    <h3>Step 2: Stage your changes</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> add <span class="st">.</span></span></div>
+      </div>
+    </div>
+    <p>The <code>.</code> means "everything." You're telling Git: <em>"Include ALL of these changes in my next save."</em> 95% of the time you'll use the dot.</p>
+
+    <h3>Step 3: Commit (save your progress)</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> commit <span class="fl">-m</span> <span class="st">"Add homepage and styling"</span></span></div>
+        <div class="out s">[main abc1234] Add homepage and styling</div>
+        <div class="out">2 files changed, 47 insertions(+)</div>
+      </div>
+    </div>
+    <p>The <code>-m</code> flag means "message." <strong>Write a clear description</strong> of what you changed — future-you will thank present-you.</p>
+
+    <h3>Step 4: View your save history</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> log</span></div>
+        <div class="out i">commit f3a8c2d (HEAD -&gt; main)</div>
+        <div class="out">Date:&nbsp;&nbsp; Mon Mar 16 09:12:00 2026</div>
+        <div class="out" style="margin-bottom:10px">&nbsp;&nbsp;&nbsp;&nbsp;Add homepage and styling</div>
+        <div class="out i">commit abc1234</div>
+        <div class="out">Date:&nbsp;&nbsp; Sun Mar 15 14:05:00 2026</div>
+        <div class="out">&nbsp;&nbsp;&nbsp;&nbsp;Initial commit: project setup</div>
+      </div>
+    </div>
+    <p><code>git log</code> shows all your save points. Each commit has a unique hash (like <code>f3a8c2d</code>) you can use to travel back in time.</p>
+
+    <h3>Step 5: Jump to a previous commit</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> checkout <span class="st">abc1234</span></span></div>
+        <div class="out">You are now in 'detached HEAD' state...</div>
+      </div>
+    </div>
+    <p>Copy the hash from <code>git log</code> and use <code>git checkout</code> to view that version of your code — like loading a save file.</p>
+
+    <div class="callout blue">
+      <div class="callout-icon">💡</div>
+      <p><strong>The Pattern:</strong> Whenever you finish a chunk of work — <code>git add .</code> then <code>git commit -m "message"</code>. That's it. Do this often!</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn outline" onclick="goSection(0)">← Back</button>
+      <button class="btn" onclick="goSection(2)">Next: GitHub →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SECTION 2: GitHub ── -->
+<div class="section" id="sec-2">
+  <div class="container">
+    <h2><span class="icon">🌐</span>GitHub</h2>
+    <p class="subtitle">// putting your code on the internet</p>
+    <p>You have saves on your computer. But what if your laptop breaks? What if you want to work with a friend? Enter <strong>GitHub</strong>.</p>
+    <div class="callout amber">
+      <div class="callout-icon">📌</div>
+      <p>GitHub is a website where you upload your Git history. Think of it as Google Drive, but designed specifically for code.</p>
+    </div>
+    <h3>How to put your project on GitHub</h3>
+    <ul class="step-list">
+      <li class="step-item"><div class="step-num">1</div><div class="step-content"><h4>Create a free GitHub account at github.com</h4><p>Your profile is your developer portfolio. Every project you push here is visible to future employers.</p></div></li>
+      <li class="step-item"><div class="step-num">2</div><div class="step-content"><h4>Create a new repository (repo)</h4><p>A "repository" is just a fancy word for <strong>folder</strong>. Click the green "New" button and name it.</p></div></li>
+      <li class="step-item"><div class="step-num">3</div><div class="step-content"><h4>Connect your local folder to GitHub</h4><p>GitHub shows you the exact commands to copy-paste. This links your computer's folder to the online repo.</p></div></li>
+      <li class="step-item"><div class="step-num">4</div><div class="step-content"><h4>Push your code up</h4><p>Now anyone with the link can see your code, and you can access it from any computer.</p></div></li>
+    </ul>
+    <h3>Push &amp; Pull — Staying in Sync</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt"># </span><span class="cmd co">Connect your folder to a GitHub repo (run once)</span></div>
+        <div class="cmd-line" style="margin-bottom:10px"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> remote add origin https://github.com/yourname/yourrepo.git</span></div>
+        <div class="cmd-line"><span class="prompt"># </span><span class="cmd co">Upload YOUR changes to GitHub</span></div>
+        <div class="cmd-line" style="margin-bottom:4px"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> push origin main</span></div>
+        <div class="out s" style="margin-bottom:10px">Branch 'main' set up to track remote 'origin/main'.</div>
+        <div class="cmd-line"><span class="prompt"># </span><span class="cmd co">Download THEIR changes to your computer</span></div>
+        <div class="cmd-line" style="margin-bottom:4px"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> pull origin main</span></div>
+        <div class="out s">Already up to date.</div>
+      </div>
+    </div>
+    <div class="concept-grid">
+      <div class="concept-card"><span class="card-icon">⬆️</span><h4>git push</h4><p>You have new commits on your computer that GitHub doesn't have. <strong>Push them up.</strong></p></div>
+      <div class="concept-card"><span class="card-icon">⬇️</span><h4>git pull</h4><p>GitHub has new commits (from a teammate) that you don't have yet. <strong>Pull them down.</strong></p></div>
+    </div>
+    <div class="callout green">
+      <div class="callout-icon">✓</div>
+      <p>Simple rule: <strong>Pull before you start working. Push when you're done.</strong> This keeps you and your teammates in sync.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn outline" onclick="goSection(1)">← Back</button>
+      <button class="btn" onclick="goSection(3)">Next: Branches →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SECTION 3: Branches ── -->
+<div class="section" id="sec-3">
+  <div class="container">
+    <h2><span class="icon">🌿</span>Branches</h2>
+    <p class="subtitle">// parallel universes for your code</p>
+    <p>Branches let you experiment without breaking your working code. Think of it like saving before a risky boss fight — your main save stays safe.</p>
+    <h3>Creating a New Branch</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt"># </span><span class="cmd co">Create a new branch AND switch to it</span></div>
+        <div class="cmd-line" style="margin-bottom:4px"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> checkout <span class="fl">-b</span> <span class="st">new-feature</span></span></div>
+        <div class="out s" style="margin-bottom:10px">Switched to a new branch 'new-feature'</div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> add <span class="st">.</span></span></div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> commit <span class="fl">-m</span> <span class="st">"Add dark mode toggle"</span></span></div>
+        <div class="out s">[new-feature 99fe2a1] Add dark mode toggle</div>
+      </div>
+    </div>
+    <h3>What Branches Look Like</h3>
+    <div class="branch-vis">
+      <div style="margin-bottom:12px;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">commit history</div>
+      <div class="bl">
+        <div class="cd g"></div><div class="bc"></div><div class="cd g"></div><div class="bc"></div><div class="cd g"></div><div class="bc"></div><div class="cd g"></div>
+        <span class="bl-tag main">main</span><span class="bm">← clean, working code</span>
+      </div>
+      <div style="margin:8px 0 4px 54px;border-left:2px solid var(--border);height:18px"></div>
+      <div class="bl" style="margin-left:54px">
+        <div class="cd b"></div><div class="bc"></div><div class="cd b"></div>
+        <span class="bl-tag feat">new-feature</span><span class="bm">← experiment safely here</span>
+      </div>
+    </div>
+    <h3>Merging Back In</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> checkout main</span></div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> merge <span class="st">new-feature</span></span></div>
+        <div class="out s">Merge made by the 'ort' strategy.</div>
+      </div>
+    </div>
+    <h3>Pull Requests on GitHub</h3>
+    <p>On GitHub, teammates use a <strong>Pull Request (PR)</strong> — a way of saying: <em>"I made changes on my branch. Can you review them before merging into main?"</em></p>
+    <div class="concept-grid">
+      <div class="concept-card"><span class="card-icon">🔍</span><h4>Code review</h4><p>Teammates look over changes before they hit main. Catches bugs early.</p></div>
+      <div class="concept-card"><span class="card-icon">✅</span><h4>Safe merging</h4><p>The repo owner approves and clicks "Merge pull request." Changes are in main for everyone.</p></div>
+    </div>
+    <div class="callout purple">
+      <div class="callout-icon">🧠</div>
+      <p>At your level, don't stress about branches yet. Learn <code>git add .</code> and <code>git commit</code> first, then come back to branches when you need them.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn outline" onclick="goSection(2)">← Back</button>
+      <button class="btn" onclick="goSection(4)">Next: Try It →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SECTION 4: Try It ── -->
+<div class="section" id="sec-4">
+  <div class="container">
+    <h2><span class="icon">🧪</span>Try It</h2>
+    <p class="subtitle">// interactive terminal + quiz</p>
+    <h3>Simulated Terminal</h3>
+    <p>Type real Git commands below. Type <code>help</code> to see what's available.</p>
+    <div class="int-term">
+      <div class="int-head"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:8px">~/Desktop/my_project_git_test/Brown Bear</span></div>
+      <div class="int-body" id="sim-out">
+        <div style="color:var(--green)">Welcome! Type <span style="color:var(--amber)">help</span> for available commands.</div>
+        <div style="color:var(--muted);margin-top:4px">This is a demo — no real files are changed.</div>
+      </div>
+      <div class="int-row">
+        <span class="int-prompt">$ </span>
+        <input class="int-input" id="sim-in" type="text" placeholder="type a git command..." autocomplete="off" spellcheck="false" onkeydown="handleSim(event)">
+      </div>
+    </div>
+
+    <h3 style="margin-top:36px">Quick Quiz</h3>
+    <p>Check your understanding:</p>
+
+    <div class="quiz-card" id="q1">
+      <div class="quiz-q">1. What does <code>git add .</code> do?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="answer(this,'q1',false)">Creates a new repository in the current folder</button>
+        <button class="qopt" onclick="answer(this,'q1',true)">Stages all changes to be included in the next commit</button>
+        <button class="qopt" onclick="answer(this,'q1',false)">Uploads your code to GitHub</button>
+        <button class="qopt" onclick="answer(this,'q1',false)">Creates a new branch</button>
+      </div>
+      <div class="qfb" id="q1-fb"></div>
+    </div>
+
+    <div class="quiz-card" id="q2">
+      <div class="quiz-q">2. What's the difference between Git and GitHub?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="answer(this,'q2',false)">They're the same thing — just different names</button>
+        <button class="qopt" onclick="answer(this,'q2',false)">GitHub is older than Git</button>
+        <button class="qopt" onclick="answer(this,'q2',true)">Git is software on your computer; GitHub is a website for sharing code</button>
+        <button class="qopt" onclick="answer(this,'q2',false)">Git is for JavaScript; GitHub is for Python</button>
+      </div>
+      <div class="qfb" id="q2-fb"></div>
+    </div>
+
+    <div class="quiz-card" id="q3">
+      <div class="quiz-q">3. You've made changes. What's the correct order?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="answer(this,'q3',false)">git commit → git add → git push</button>
+        <button class="qopt" onclick="answer(this,'q3',true)">git add . → git commit -m "message"</button>
+        <button class="qopt" onclick="answer(this,'q3',false)">git init → git add . → git push</button>
+        <button class="qopt" onclick="answer(this,'q3',false)">git pull → git commit</button>
+      </div>
+      <div class="qfb" id="q3-fb"></div>
+    </div>
+
+    <div class="quiz-card" id="q4">
+      <div class="quiz-q">4. Your teammate pushed new code to GitHub. What do you run to get it?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="answer(this,'q4',false)">git push origin main</button>
+        <button class="qopt" onclick="answer(this,'q4',false)">git checkout main</button>
+        <button class="qopt" onclick="answer(this,'q4',false)">git commit -m "sync"</button>
+        <button class="qopt" onclick="answer(this,'q4',true)">git pull origin main</button>
+      </div>
+      <div class="qfb" id="q4-fb"></div>
+    </div>
+
+    <div class="quiz-card" id="q5">
+      <div class="quiz-q">5. What does <code>git init</code> do?</div>
+      <div class="quiz-opts">
+        <button class="qopt" onclick="answer(this,'q5',false)">Resets all your files to the last commit</button>
+        <button class="qopt" onclick="answer(this,'q5',false)">Connects your folder to GitHub</button>
+        <button class="qopt" onclick="answer(this,'q5',true)">Starts tracking a folder with Git for the first time</button>
+        <button class="qopt" onclick="answer(this,'q5',false)">Shows the commit history</button>
+      </div>
+      <div class="qfb" id="q5-fb"></div>
+    </div>
+
+    <div class="score-box" id="score-box" style="display:none">
+      <div class="score-num" id="score-num">0/5</div>
+      <div class="score-lbl" id="score-lbl">Complete the quiz to see your score!</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn outline" onclick="goSection(3)">← Back</button>
+      <button class="btn" onclick="goSection(5)">Cheatsheet →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SECTION 5: Cheatsheet ── -->
+<div class="section" id="sec-5">
+  <div class="container">
+    <h2><span class="icon">📋</span>Cheatsheet</h2>
+    <p class="subtitle">// everything you need in one place</p>
+
+    <div class="cs-section">
+      <div class="cs-title">setup &amp; init</div>
+      <div class="cs-grid">
+        <div class="cs-row"><span class="cs-cmd">git init</span><span class="cs-desc">Start tracking a folder with Git (run once)</span></div>
+        <div class="cs-row"><span class="cs-cmd">git remote add origin &lt;url&gt;</span><span class="cs-desc">Connect your folder to a GitHub repository</span></div>
+      </div>
+    </div>
+
+    <div class="cs-section">
+      <div class="cs-title">saving your work</div>
+      <div class="cs-grid">
+        <div class="cs-row"><span class="cs-cmd">git add .</span><span class="cs-desc">Stage ALL changes for the next commit</span></div>
+        <div class="cs-row"><span class="cs-cmd">git add &lt;filename&gt;</span><span class="cs-desc">Stage ONE specific file</span></div>
+        <div class="cs-row"><span class="cs-cmd">git commit -m "message"</span><span class="cs-desc">Save a checkpoint with a description</span></div>
+        <div class="cs-row"><span class="cs-cmd">git status</span><span class="cs-desc">See what files have changed since last commit</span></div>
+        <div class="cs-row"><span class="cs-cmd">git log</span><span class="cs-desc">View full commit history</span></div>
+        <div class="cs-row"><span class="cs-cmd">git log --oneline</span><span class="cs-desc">Compact commit history (one line each)</span></div>
+      </div>
+    </div>
+
+    <div class="cs-section">
+      <div class="cs-title">github — push &amp; pull</div>
+      <div class="cs-grid">
+        <div class="cs-row"><span class="cs-cmd">git push origin main</span><span class="cs-desc">Upload your commits to GitHub</span></div>
+        <div class="cs-row"><span class="cs-cmd">git pull origin main</span><span class="cs-desc">Download teammates' commits from GitHub</span></div>
+      </div>
+    </div>
+
+    <div class="cs-section">
+      <div class="cs-title">branches</div>
+      <div class="cs-grid">
+        <div class="cs-row"><span class="cs-cmd">git checkout -b &lt;name&gt;</span><span class="cs-desc">Create a new branch and switch to it</span></div>
+        <div class="cs-row"><span class="cs-cmd">git checkout main</span><span class="cs-desc">Switch back to the main branch</span></div>
+        <div class="cs-row"><span class="cs-cmd">git merge &lt;branch-name&gt;</span><span class="cs-desc">Merge a branch into your current branch</span></div>
+        <div class="cs-row"><span class="cs-cmd">git branch</span><span class="cs-desc">List all local branches</span></div>
+      </div>
+    </div>
+
+    <div class="cs-section">
+      <div class="cs-title">time travel</div>
+      <div class="cs-grid">
+        <div class="cs-row"><span class="cs-cmd">git checkout &lt;hash&gt;</span><span class="cs-desc">Jump to a previous commit (view old code)</span></div>
+        <div class="cs-row"><span class="cs-cmd">git checkout main</span><span class="cs-desc">Return to the latest version</span></div>
+      </div>
+    </div>
+
+    <div class="callout green">
+      <div class="callout-icon">🏆</div>
+      <p><strong>Daily workflow:</strong> <code>git pull</code> → write code → <code>git add .</code> → <code>git commit -m "..."</code> → <code>git push</code>. Do this every day.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn outline" onclick="goSection(4)">← Back</button>
+      <button class="btn" onclick="goSection(6)">Assignment →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SECTION 6: Assignment ── -->
+<div class="section" id="sec-6">
+  <div class="container">
+    <h2><span class="icon">★</span>Assignment</h2>
+    <p class="subtitle">// your_project: Brown Bear — git it done</p>
+
+    <div class="callout amber">
+      <div class="callout-icon">📁</div>
+      <p>Download <strong>my_project_git_test</strong> from Google Drive to your computer before starting.</p>
+    </div>
+
+    <h3>Your Folder Structure</h3>
+    <div class="branch-vis" style="line-height:2.1">
+      <div style="color:var(--amber)">📂 my_project_git_test/</div>
+      <div style="padding-left:24px;color:var(--muted)">├── <span style="color:var(--blue)">git_lesson.html</span> <span style="font-size:11px;color:var(--border)"> ← the lesson you're reading</span></div>
+      <div style="padding-left:24px;color:var(--muted)">└── <span style="color:var(--amber)">📂 Brown Bear/</span></div>
+      <div style="padding-left:56px;color:var(--muted)">├── <span style="color:var(--green)">Index.html</span> <span style="font-size:11px;color:var(--border)"> ← homepage</span></div>
+      <div style="padding-left:56px;color:var(--muted)">├── <span style="color:var(--green)">images_test.html</span> <span style="font-size:11px;color:var(--border)"> ← image gallery</span></div>
+      <div style="padding-left:56px;color:var(--muted)">└── <span style="color:var(--green)">aboutme.html</span> <span style="font-size:11px;color:var(--border)"> ← about page</span></div>
+    </div>
+
+    <h3>Part 1 — Navigate to Brown Bear</h3>
+    <ul class="step-list">
+      <li class="step-item"><div class="step-num">1</div><div class="step-content"><h4>Open your terminal</h4><p><strong>Mac:</strong> Cmd+Space → type Terminal → Enter. &nbsp;<strong>Windows:</strong> open Git Bash from the Start menu.</p></div></li>
+      <li class="step-item"><div class="step-num">2</div><div class="step-content"><h4>Navigate into the Brown Bear folder</h4><p>Adjust the path based on where you saved it (Desktop is most common).</p></div></li>
+    </ul>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash — navigate to your folder</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">cd</span> ~/Desktop/my_project_git_test/<span class="st">"Brown Bear"</span></span></div>
+        <div class="cmd-line" style="margin-bottom:6px"><span class="prompt">$ </span><span class="cmd"><span class="kw">ls</span></span></div>
+        <div class="out s">Index.html &nbsp; images_test.html &nbsp; aboutme.html</div>
+      </div>
+    </div>
+    <div class="callout blue">
+      <div class="callout-icon">💡</div>
+      <p><strong>Folder name has a space!</strong> Wrap it in quotes: <code>"Brown Bear"</code> — or use a backslash: <code>Brown\ Bear</code>.</p>
+    </div>
+
+    <h3>Part 2 — Initialize Git</h3>
+    <ul class="step-list">
+      <li class="step-item"><div class="step-num">3</div><div class="step-content"><h4>Run git init inside Brown Bear</h4><p>You only ever run this once per project.</p></div></li>
+    </ul>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> init</span></div>
+        <div class="out s" style="margin-bottom:8px">Initialized empty Git repository in .../Brown Bear/.git/</div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> status</span></div>
+        <div class="out i">On branch master</div>
+        <div class="out">Untracked files:</div>
+        <div class="out" style="color:var(--red)">&nbsp;&nbsp;Index.html</div>
+        <div class="out" style="color:var(--red)">&nbsp;&nbsp;images_test.html</div>
+        <div class="out" style="color:var(--red)">&nbsp;&nbsp;aboutme.html</div>
+      </div>
+    </div>
+
+    <h3>Part 3 — First Commit</h3>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash — commit #1</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> add <span class="st">.</span></span></div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> commit <span class="fl">-m</span> <span class="st">"initial commit: Brown Bear project"</span></span></div>
+        <div class="out s">[master (root-commit) a1b2c3d] initial commit: Brown Bear project</div>
+        <div class="out">3 files changed</div>
+      </div>
+    </div>
+
+    <h3>Part 4 — Make a Change &amp; Commit Again</h3>
+    <p>Open <code>Index.html</code> in VS Code. Find the <code>&lt;title&gt;</code> tag and add your name:</p>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">Index.html — example edit</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">&lt;!-- </span><span class="cmd co">BEFORE:</span><span class="prompt"> --&gt;</span></div>
+        <div class="out" style="margin-bottom:8px">&lt;title&gt;Brown Bear&lt;/title&gt;</div>
+        <div class="cmd-line"><span class="prompt">&lt;!-- </span><span class="cmd co">AFTER (use your own name!):</span><span class="prompt"> --&gt;</span></div>
+        <div class="out s">&lt;title&gt;Brown Bear — by Alex Johnson&lt;/title&gt;</div>
+      </div>
+    </div>
+    <p>Save the file, then go back to terminal and commit:</p>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash — commit #2</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> add <span class="st">.</span></span></div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> commit <span class="fl">-m</span> <span class="st">"update title tag with my name"</span></span></div>
+        <div class="out s" style="margin-bottom:8px">[master b3c4d5e] update title tag with my name</div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> log <span class="fl">--oneline</span></span></div>
+        <div class="out s">b3c4d5e (HEAD -&gt; master) update title tag with my name</div>
+        <div class="out i">a1b2c3d initial commit: Brown Bear project</div>
+      </div>
+    </div>
+    <div class="callout green">
+      <div class="callout-icon">✓</div>
+      <p>If you see 2 commits in <code>git log --oneline</code> — you did it! You've successfully used Git on a real project.</p>
+    </div>
+
+    <h3>Part 5 — (Bonus) Push to GitHub</h3>
+    <ul class="step-list">
+      <li class="step-item"><div class="step-num">1</div><div class="step-content"><h4>Create a new repo on GitHub</h4><p>Go to <code>github.com</code> → click <strong>New</strong> → name it <code>brown-bear</code> → click <strong>Create repository</strong>. Don't add a README.</p></div></li>
+      <li class="step-item"><div class="step-num">2</div><div class="step-content"><h4>Connect and push (GitHub will show you these exact commands)</h4></div></li>
+    </ul>
+    <div class="terminal">
+      <div class="terminal-header"><div class="dot r"></div><div class="dot a"></div><div class="dot g"></div><span class="terminal-title">bash — push to GitHub</span></div>
+      <div class="terminal-body">
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> remote add origin https://github.com/<span class="st">YOURUSERNAME</span>/brown-bear.git</span></div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> branch <span class="fl">-M</span> main</span></div>
+        <div class="cmd-line"><span class="prompt">$ </span><span class="cmd"><span class="kw">git</span> push <span class="fl">-u</span> origin main</span></div>
+        <div class="out s">Branch 'main' set up to track remote origin/main.</div>
+      </div>
+    </div>
+
+    <h3>What to Submit</h3>
+    <div class="concept-grid">
+      <div class="concept-card"><span class="card-icon">📸</span><h4>Screenshot 1</h4><p>Terminal showing <code>git log --oneline</code> with at least <strong>2 commits</strong>.</p></div>
+      <div class="concept-card"><span class="card-icon">📸</span><h4>Screenshot 2</h4><p><code>Index.html</code> open in a browser or editor showing your name in the title.</p></div>
+      <div class="concept-card"><span class="card-icon">🌐</span><h4>Bonus: GitHub link</h4><p>Paste your GitHub repo URL so your teacher can view all your commits online.</p></div>
+      <div class="concept-card"><span class="card-icon">💬</span><h4>Reflection (2–3 sentences)</h4><p>In your own words: what does Git do, and why is it useful for a developer?</p></div>
+    </div>
+
+    <div class="callout purple">
+      <div class="callout-icon">🧠</div>
+      <p><strong>Common issue:</strong> If terminal says <em>"not a git repository"</em>, you're in the wrong folder. Run <code>cd ~/Desktop/my_project_git_test/"Brown Bear"</code> to get back, then try again.</p>
+    </div>
+    <div class="btn-row">
+      <button class="btn outline" onclick="goSection(5)">← Cheatsheet</button>
+      <button class="btn" onclick="goSection(0)">↺ Start Over</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var currentSection = 0;
+var quizAnswers = {};
+var simState = { initialized: false, staged: false, history: [] };
+
+function goSection(n) {
+  document.querySelectorAll('.section').forEach(function(s, i) {
+    s.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.tab-btn').forEach(function(b, i) {
+    b.classList.toggle('active', i === n);
+  });
+  document.querySelectorAll('.prog-dot').forEach(function(d, i) {
+    d.classList.remove('active', 'done');
+    if (i === n) d.classList.add('active');
+    else if (i < n) d.classList.add('done');
+  });
+  currentSection = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function answer(btn, qid, correct) {
+  var card = document.getElementById(qid);
+  if (card.dataset.answered) return;
+  card.dataset.answered = 'true';
+  quizAnswers[qid] = correct;
+  card.querySelectorAll('.qopt').forEach(function(b) {
+    b.style.pointerEvents = 'none';
+    if (b === btn) b.classList.add(correct ? 'correct' : 'wrong');
+  });
+  var fb = document.getElementById(qid + '-fb');
+  fb.classList.add('show', correct ? 'correct' : 'wrong');
+  var msgs = {
+    q1: { t: 'Correct! "git add ." stages everything — like picking what to include in your save.', f: 'Not quite. "git add ." stages (prepares) changes — it doesn\'t create a repo or upload anything.' },
+    q2: { t: 'Exactly! Git is the local tool; GitHub is the website. Many people confuse these.', f: 'They\'re actually two different things. Git = software on your computer. GitHub = a website.' },
+    q3: { t: 'Right order! Stage first with "git add .", then commit with a message.', f: 'The correct order is: git add . first (stage), then git commit -m "message" (save).' },
+    q4: { t: '"git pull" downloads changes from GitHub to your machine. Always pull before you start!', f: 'To download changes from GitHub, you need "git pull origin main".' },
+    q5: { t: '"git init" initializes Git tracking in a folder. You only do this once per project.', f: '"git init" starts tracking a folder with Git — the very first step, run only once.' }
+  };
+  fb.textContent = (correct ? '✓ ' : '✗ ') + (correct ? msgs[qid].t : msgs[qid].f);
+  updateScore();
+}
+
+function updateScore() {
+  var answered = Object.keys(quizAnswers).length;
+  var correct = Object.values(quizAnswers).filter(Boolean).length;
+  var sb = document.getElementById('score-box');
+  if (answered >= 1) {
+    sb.style.display = 'block';
+    document.getElementById('score-num').textContent = correct + '/' + answered;
+    var pct = Math.round((correct / answered) * 100);
+    var lbl = answered < 5
+      ? correct + ' correct so far — ' + (5 - answered) + ' question(s) remaining.'
+      : pct === 100 ? 'Perfect score!' : pct >= 80 ? 'Great job!' : pct >= 60 ? 'Solid work!' : pct >= 40 ? 'Getting there!' : 'Keep practicing!';
+    document.getElementById('score-lbl').textContent = lbl;
+  }
+}
+
+var simCmds = {
+  'git init': function() {
+    simState.initialized = true;
+    return [{ t:'s', m:'Initialized empty Git repository in .../Brown Bear/.git/' }];
+  },
+  'git status': function() {
+    if (!simState.initialized) return [{ t:'e', m:'fatal: not a git repository — run "git init" first' }];
+    if (simState.staged) return [
+      { t:'i', m:'Changes to be committed:' },
+      { t:'s', m:'  new file:   Index.html' },
+      { t:'s', m:'  new file:   images_test.html' },
+      { t:'s', m:'  new file:   aboutme.html' }
+    ];
+    return [
+      { t:'m', m:'On branch master' },
+      { t:'m', m:'Untracked files: Index.html, images_test.html, aboutme.html' },
+      { t:'m', m:'  (use "git add ." to include in commit)' }
+    ];
+  },
+  'git add .': function() {
+    if (!simState.initialized) return [{ t:'e', m:'fatal: not a git repository — run "git init" first' }];
+    simState.staged = true;
+    return [{ t:'m', m:'(Staged: Index.html, images_test.html, aboutme.html)' }];
+  },
+  'git commit': function() {
+    return [{ t:'e', m:'error: -m requires a value — try: git commit -m "your message"' }];
+  },
+  'git log': function() {
+    if (!simState.initialized) return [{ t:'e', m:'fatal: not a git repository' }];
+    if (!simState.history.length) return [{ t:'m', m:'fatal: your current branch has no commits yet' }];
+    var lines = [];
+    simState.history.slice().reverse().forEach(function(h, i) {
+      lines.push({ t:'i', m:'commit ' + h.hash + (i===0?' (HEAD -> master)':'') });
+      lines.push({ t:'m', m:'Date:   ' + h.date });
+      lines.push({ t:'x', m:'    ' + h.msg });
+      lines.push({ t:'x', m:'' });
+    });
+    return lines;
+  },
+  'git log --oneline': function() {
+    if (!simState.initialized) return [{ t:'e', m:'fatal: not a git repository' }];
+    if (!simState.history.length) return [{ t:'m', m:'fatal: your current branch has no commits yet' }];
+    return simState.history.slice().reverse().map(function(h, i) {
+      return { t: i===0?'s':'i', m: h.hash + (i===0?' (HEAD -> master) ':' ') + h.msg };
+    });
+  },
+  'git push origin main': function() {
+    if (!simState.history.length) return [{ t:'e', m:'error: nothing to push — make some commits first!' }];
+    return [{ t:'s', m:'Branch \'main\' set up to track remote \'origin/main\'.' }];
+  },
+  'git pull origin main': function() {
+    return [{ t:'s', m:'Already up to date.' }];
+  },
+  'git checkout -b new-feature': function() {
+    if (!simState.initialized) return [{ t:'e', m:'fatal: not a git repository' }];
+    return [{ t:'s', m:'Switched to a new branch \'new-feature\'' }];
+  },
+  'git checkout main': function() {
+    if (!simState.initialized) return [{ t:'e', m:'fatal: not a git repository' }];
+    return [{ t:'s', m:'Switched to branch \'main\'' }];
+  },
+  'git branch': function() {
+    if (!simState.initialized) return [{ t:'e', m:'fatal: not a git repository' }];
+    return [{ t:'s', m:'* master' }];
+  },
+  'clear': function() {
+    document.getElementById('sim-out').innerHTML = '';
+    return [];
+  },
+  'help': function() {
+    return [
+      { t:'i', m:'Available commands:' },
+      { t:'x', m:'  git init               — start tracking this folder' },
+      { t:'x', m:'  git status             — see what\'s changed' },
+      { t:'x', m:'  git add .              — stage all changes' },
+      { t:'x', m:'  git commit -m "msg"    — save a checkpoint' },
+      { t:'x', m:'  git log                — view commit history' },
+      { t:'x', m:'  git log --oneline      — compact history' },
+      { t:'x', m:'  git push origin main   — upload to GitHub' },
+      { t:'x', m:'  git pull origin main   — download from GitHub' },
+      { t:'x', m:'  git checkout -b name   — create a new branch' },
+      { t:'x', m:'  git branch             — list branches' },
+      { t:'x', m:'  clear                  — clear the terminal' }
+    ];
+  }
+};
+
+function handleSim(e) {
+  if (e.key !== 'Enter') return;
+  var inp = document.getElementById('sim-in');
+  var raw = inp.value.trim();
+  if (!raw) return;
+  inp.value = '';
+  var out = document.getElementById('sim-out');
+  var row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:4px;margin:4px 0 2px;';
+  row.innerHTML = '<span style="color:var(--green)">$ </span><span style="color:var(--text)">' + raw.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>';
+  out.appendChild(row);
+  var results = [];
+  if (raw.startsWith('git commit -m ')) {
+    if (!simState.initialized) {
+      results = [{ t:'e', m:'fatal: not a git repository — run "git init" first' }];
+    } else if (!simState.staged) {
+      results = [{ t:'e', m:'error: nothing to commit — stage files with "git add ." first' }];
+    } else {
+      var mm = raw.match(/"([^"]+)"/);
+      var msg = mm ? mm[1] : 'update';
+      var hash = Math.random().toString(36).substr(2, 7);
+      simState.history.push({ hash: hash, msg: msg, date: new Date().toDateString() });
+      simState.staged = false;
+      results = [
+        { t:'s', m:'[master ' + hash + '] ' + msg },
+        { t:'m', m:'3 files changed' }
+      ];
+    }
+  } else if (simCmds[raw]) {
+    results = simCmds[raw]();
+  } else {
+    results = [{ t:'e', m:'command not found: ' + raw.split(' ')[0] + ' — type "help" for commands' }];
+  }
+  var colors = { s:'var(--green)', e:'var(--red)', i:'var(--blue)', m:'var(--muted)', x:'var(--text)' };
+  results.forEach(function(r) {
+    if (r.m === '') { var sp = document.createElement('div'); sp.style.height='6px'; out.appendChild(sp); return; }
+    var d = document.createElement('div');
+    d.style.color = colors[r.t] || 'var(--text)';
+    d.textContent = r.m;
+    out.appendChild(d);
+  });
+  out.scrollTop = out.scrollHeight;
+}
+</script>
+</body>
+</html>
